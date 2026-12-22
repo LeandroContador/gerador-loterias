@@ -3,8 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gerador de Jogos — Mega-Sena & Lotofácil</title>
-<meta name="description" content="Gerador de jogos para Mega-Sena e Lotofácil com equilíbrio estatístico e estratégias de seleção.">
+<title>Gerador de Jogos — Mega-Sena & Lotofácil | Grátis</title>
+<meta name="description" content="Gerador grátis de jogos para Mega-Sena (Mega da Virada 01/01/2027) e Lotofácil: equilíbrio estatístico, métodos de seleção, custo por aposta e total. Simples e direto.">
+<meta name="keywords" content="gerador mega-sena, gerador lotofácil, jogos da loteria, mega da virada 2027, gerar números loteria, apostas caixa, surpresinha">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1b7a53">
+<link rel="canonical" href="https://leandrocontador.github.io/gerador-loterias/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Gerador de Jogos">
+<meta property="og:title" content="Gerador de Jogos — Mega-Sena & Lotofácil">
+<meta property="og:description" content="Gere jogos para a Mega-Sena (Mega da Virada 01/01/2027) e Lotofácil com equilíbrio estatístico, custo por aposta e mais. Grátis.">
+<meta property="og:url" content="https://leandrocontador.github.io/gerador-loterias/">
+<meta property="og:image" content="https://leandrocontador.github.io/gerador-loterias/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gerador de Jogos — Mega-Sena & Lotofácil">
+<meta name="twitter:description" content="Gere jogos para a Mega-Sena e Lotofácil com equilíbrio estatístico e custo por aposta. Grátis.">
+<meta name="twitter:image" content="https://leandrocontador.github.io/gerador-loterias/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,8 +43,10 @@
     padding:32px 18px 60px;
   }
   .wrap{max-width:780px;margin:0 auto}
-  header{margin-bottom:24px}
+  header{margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
   h1{font-size:1.55rem;font-weight:700;letter-spacing:-.02em}
+  .share{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--mega);font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .share:hover{background:var(--mega-soft);border-color:var(--mega)}
   .lead{color:var(--muted);font-size:.95rem;margin-top:4px}
 
   .notice{
@@ -154,8 +173,11 @@
 <div class="wrap">
 
   <header>
-    <h1>Gerador de Jogos</h1>
-    <div class="lead">Mega-Sena e Lotofácil — seleção de dezenas com equilíbrio estatístico</div>
+    <div>
+      <h1>Gerador de Jogos</h1>
+      <div class="lead">Mega-Sena e Lotofácil — seleção de dezenas com equilíbrio estatístico</div>
+    </div>
+    <button class="share" onclick="compartilhar()">↗ Compartilhar</button>
   </header>
 
   <div class="notice">
@@ -435,6 +457,14 @@ function initPix(){
 }
 function copiarPix(){navigator.clipboard.writeText(PIX.key).then(()=>alert('Chave PIX copiada.')).catch(()=>alert('Chave: '+PIX.key))}
 function copiarCodigo(){navigator.clipboard.writeText(document.getElementById('pixCopia').value).then(()=>alert('Código PIX (copia e cola) copiado.'))}
+
+/* compartilhar */
+function compartilhar(){
+  const url='https://leandrocontador.github.io/gerador-loterias/';
+  const texto='Gerador grátis de jogos da Mega-Sena e Lotofácil: ';
+  if(navigator.share){navigator.share({title:'Gerador de Jogos',text:texto,url:url}).catch(()=>{});return;}
+  window.open('https://wa.me/?text='+encodeURIComponent(texto+url),'_blank','noopener');
+}
 
 /* ---------- init ---------- */
 /* calendário de sorteios — padrão semanal regular da Caixa (0=dom..6=sáb) */

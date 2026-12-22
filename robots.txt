@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leandrocontador.github.io/gerador-loterias/sitemap.xml
