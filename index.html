@@ -404,7 +404,7 @@ function baixar(tipo){const t=textOf(tipo);if(!t){alert('Gere os jogos primeiro.
   a.href=URL.createObjectURL(b);a.download='jogos-'+tipo+'.txt';a.click()}
 
 /* ---------- PIX ---------- */
-const PIX={key:'58311800000103',name:'NOMSITE',city:'SAO PAULO'};
+const PIX={key:'58311800000103',name:'LFCCONTABIL',city:'SAO PAULO'};
 function emv(id,val){return id+String(val.length).padStart(2,'0')+val}
 function crc16(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}}return c.toString(16).toUpperCase().padStart(4,'0')}
 function pixPayload(){
