@@ -171,8 +171,8 @@
           <input type="number" id="megaQtd" min="1" max="100" step="1" value="10">
         </div>
         <div class="field">
-          <label for="megaDez">Dezenas por jogo</label>
-          <select id="megaDez"><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
+          <label for="megaDez">Dezenas por jogo <span style="font-weight:400;color:var(--muted)">(6 a 20)</span></label>
+          <input type="number" id="megaDez" min="6" max="20" step="1" value="6">
         </div>
         <div class="field full">
           <label for="megaStrat">Método de seleção</label>
@@ -222,8 +222,8 @@
           <input type="number" id="lotoQtd" min="1" max="100" step="1" value="5">
         </div>
         <div class="field">
-          <label for="lotoDez">Dezenas por jogo</label>
-          <select id="lotoDez"><option selected>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select>
+          <label for="lotoDez">Dezenas por jogo <span style="font-weight:400;color:var(--muted)">(15 a 20)</span></label>
+          <input type="number" id="lotoDez" min="15" max="20" step="1" value="15">
         </div>
         <div class="field full">
           <label for="lotoStrat">Método de seleção</label>
@@ -358,7 +358,10 @@ function gerar(tipo){
   let qtd=Math.floor(+document.getElementById(tipo+'Qtd').value)||1;
   qtd=Math.max(1,Math.min(100,qtd));
   document.getElementById(tipo+'Qtd').value=qtd;
-  const k=+document.getElementById(tipo+'Dez').value;
+  let k=Math.floor(+document.getElementById(tipo+'Dez').value)||(isMega?6:15);
+  const kMin=isMega?6:15, kMax=20;
+  k=Math.max(kMin,Math.min(kMax,k));
+  document.getElementById(tipo+'Dez').value=k;
   const strat=document.getElementById(tipo+'Strat').value;
 
   const sorteio=document.getElementById(tipo+'Sorteio').value||'';
