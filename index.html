@@ -167,8 +167,8 @@
     <div class="card">
       <div class="grid">
         <div class="field">
-          <label for="megaQtd">Quantidade de jogos</label>
-          <select id="megaQtd"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+          <label for="megaQtd">Quantidade de jogos <span style="font-weight:400;color:var(--muted)">(1 a 100)</span></label>
+          <input type="number" id="megaQtd" min="1" max="100" step="1" value="10">
         </div>
         <div class="field">
           <label for="megaDez">Dezenas por jogo</label>
@@ -218,8 +218,8 @@
     <div class="card">
       <div class="grid">
         <div class="field">
-          <label for="lotoQtd">Quantidade de jogos</label>
-          <select id="lotoQtd"><option>3</option><option selected>5</option><option>7</option><option>10</option><option>15</option><option>20</option></select>
+          <label for="lotoQtd">Quantidade de jogos <span style="font-weight:400;color:var(--muted)">(1 a 100)</span></label>
+          <input type="number" id="lotoQtd" min="1" max="100" step="1" value="5">
         </div>
         <div class="field">
           <label for="lotoDez">Dezenas por jogo</label>
@@ -355,7 +355,9 @@ let lastGames={mega:[],loto:[]};
 
 function gerar(tipo){
   const isMega=tipo==='mega', max=isMega?60:25;
-  const qtd=+document.getElementById(tipo+'Qtd').value;
+  let qtd=Math.floor(+document.getElementById(tipo+'Qtd').value)||1;
+  qtd=Math.max(1,Math.min(100,qtd));
+  document.getElementById(tipo+'Qtd').value=qtd;
   const k=+document.getElementById(tipo+'Dez').value;
   const strat=document.getElementById(tipo+'Strat').value;
 
