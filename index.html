@@ -77,6 +77,14 @@
   .full{grid-column:1 / -1}
   .check{display:flex;align-items:center;gap:8px;font-size:.88rem;color:#3a424b;font-weight:500;margin-top:4px}
   .check input{width:auto}
+  .methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .method{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;background:var(--surface);display:block}
+  .method:hover{border-color:#c9d0d8}
+  .method input{position:absolute;opacity:0;pointer-events:none}
+  .method .mt{display:block;font-size:.88rem;font-weight:700;color:var(--ink);margin-bottom:3px}
+  .method .md{display:block;font-size:.76rem;color:var(--muted);line-height:1.42}
+  .method:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent);background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+  .method:has(input:checked) .mt{color:var(--accent)}
 
   .btn{
     width:100%;padding:13px;border:none;border-radius:9px;color:#fff;
@@ -93,6 +101,10 @@
 
   .results{margin-top:6px}
   .results-head{font-size:.8rem;color:var(--muted);margin:14px 2px 10px;text-transform:uppercase;letter-spacing:.04em}
+  .cost{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.88rem;color:#3a424b}
+  .cost .tot{font-size:1.02rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .cost b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .cost .note{display:block;font-size:.72rem;color:var(--muted);margin-top:5px}
   .game{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--surface);transition:border-color .15s}
   .game:hover{border-color:#d3d9df}
   .game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
@@ -134,7 +146,7 @@
 
   footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:28px}
 
-  @media(max-width:560px){ .grid{grid-template-columns:1fr} h1{font-size:1.35rem} body{padding:22px 14px 48px} }
+  @media(max-width:560px){ .grid{grid-template-columns:1fr} .methods{grid-template-columns:1fr} h1{font-size:1.35rem} body{padding:22px 14px 48px} }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -175,14 +187,13 @@
           <input type="number" id="megaDez" min="6" max="20" step="1" value="6">
         </div>
         <div class="field full">
-          <label for="megaStrat">Método de seleção</label>
-          <select id="megaStrat" onchange="updateDesc('mega')">
-            <option value="equilibrio">Equilíbrio estatístico</option>
-            <option value="antipop">Evitar combinações populares</option>
-            <option value="aleatorio">Aleatório</option>
-            <option value="numerologia">Numerologia (data de nascimento)</option>
-          </select>
-          <div class="hint" id="megaDesc"></div>
+          <label>Método de seleção</label>
+          <div class="methods" id="megaMethods">
+            <label class="method"><input type="radio" name="megaStrat" value="equilibrio" checked><span class="mt">Equilíbrio estatístico</span><span class="md">Pares e ímpares equilibrados, soma na faixa central e dezenas bem distribuídas.</span></label>
+            <label class="method"><input type="radio" name="megaStrat" value="antipop"><span class="mt">Evitar combinações populares</span><span class="md">Afasta-se de datas, sequências e padrões muito jogados — reduz a chance de dividir o prêmio.</span></label>
+            <label class="method"><input type="radio" name="megaStrat" value="aleatorio"><span class="mt">Aleatório</span><span class="md">Sorteio puro, sem nenhum viés — tão válido quanto qualquer método.</span></label>
+            <label class="method"><input type="radio" name="megaStrat" value="numerologia"><span class="mt">Numerologia</span><span class="md">Usa sua data e hora de nascimento e a data do sorteio como semente. Reprodutível.</span></label>
+          </div>
         </div>
         <div class="field full">
           <label for="megaSorteio">Sorteio <span style="font-weight:400;color:var(--muted)">(data oficial — semente do cálculo)</span></label>
@@ -226,14 +237,13 @@
           <input type="number" id="lotoDez" min="15" max="20" step="1" value="15">
         </div>
         <div class="field full">
-          <label for="lotoStrat">Método de seleção</label>
-          <select id="lotoStrat" onchange="updateDesc('loto')">
-            <option value="equilibrio">Equilíbrio estatístico</option>
-            <option value="antipop">Evitar combinações populares</option>
-            <option value="aleatorio">Aleatório</option>
-            <option value="numerologia">Numerologia (data de nascimento)</option>
-          </select>
-          <div class="hint" id="lotoDesc"></div>
+          <label>Método de seleção</label>
+          <div class="methods" id="lotoMethods">
+            <label class="method"><input type="radio" name="lotoStrat" value="equilibrio" checked><span class="mt">Equilíbrio estatístico</span><span class="md">Pares e ímpares equilibrados, soma na faixa central e dezenas bem distribuídas.</span></label>
+            <label class="method"><input type="radio" name="lotoStrat" value="antipop"><span class="mt">Evitar combinações populares</span><span class="md">Afasta-se de datas, sequências e padrões muito jogados — reduz a chance de dividir o prêmio.</span></label>
+            <label class="method"><input type="radio" name="lotoStrat" value="aleatorio"><span class="mt">Aleatório</span><span class="md">Sorteio puro, sem nenhum viés — tão válido quanto qualquer método.</span></label>
+            <label class="method"><input type="radio" name="lotoStrat" value="numerologia"><span class="mt">Numerologia</span><span class="md">Usa sua data e hora de nascimento e a data do sorteio como semente. Reprodutível.</span></label>
+          </div>
         </div>
         <div class="field full">
           <label for="lotoSorteio">Sorteio <span style="font-weight:400;color:var(--muted)">(data oficial — semente do cálculo)</span></label>
@@ -261,20 +271,6 @@
 
     <div class="results" id="lotoResults"></div>
   </section>
-
-  <details>
-    <summary>Entenda os métodos</summary>
-    <div class="body">
-      <p>Cada sorteio é independente e uniforme: números "atrasados" não têm mais chance de sair (falácia do apostador). Numerologia, astrologia e sistemas esotéricos atribuem significado aos números, mas não têm poder de previsão sobre o sorteio físico.</p>
-      <ul>
-        <li><strong>Equilíbrio estatístico:</strong> monta jogos com proporção equilibrada de pares e ímpares, soma na faixa central e dezenas bem distribuídas.</li>
-        <li><strong>Evitar combinações populares:</strong> afasta-se de datas (apenas 1–31), sequências e padrões muito jogados. Não aumenta a chance de ganhar, mas reduz a chance de dividir o prêmio.</li>
-        <li><strong>Aleatório:</strong> sorteio puro, sem viés.</li>
-        <li><strong>Numerologia:</strong> usa sua data de nascimento e a data do sorteio como semente. Resultado fixo e reprodutível — é uma camada pessoal, sem vantagem estatística.</li>
-      </ul>
-      <p>Nenhum método altera a probabilidade de acerto. A aposta é entretenimento, não um plano financeiro.</p>
-    </div>
-  </details>
 
   <div class="support">
     <h3>Apoie o projeto</h3>
@@ -336,8 +332,8 @@ const descs={
   numerologia:'Usa sua data de nascimento e a data do sorteio como semente. Resultado fixo e reprodutível.'
 };
 function updateDesc(t){
-  const v=document.getElementById(t+'Strat').value;
-  document.getElementById(t+'Desc').textContent=descs[v];
+  const c=document.querySelector('input[name="'+t+'Strat"]:checked');
+  const v=c?c.value:'equilibrio';
   const show=v==='numerologia'?'block':'none';
   document.getElementById(t+'NascBox').style.display=show;
   document.getElementById(t+'NascHoraBox').style.display=show;
@@ -362,7 +358,7 @@ function gerar(tipo){
   const kMin=isMega?6:15, kMax=20;
   k=Math.max(kMin,Math.min(kMax,k));
   document.getElementById(tipo+'Dez').value=k;
-  const strat=document.getElementById(tipo+'Strat').value;
+  const strat=document.querySelector('input[name="'+tipo+'Strat"]:checked').value;
 
   const sorteio=document.getElementById(tipo+'Sorteio').value||'';
   let det=false, extra='';
@@ -386,11 +382,20 @@ function gerar(tipo){
   lastGames[tipo]=jogos;render(tipo,jogos);
 }
 
+/* preços oficiais Caixa (base combinatória) */
+function comb(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r);}
+function precoJogo(tipo,k){const base=tipo==='mega'?6:3.5,min=tipo==='mega'?6:15;return base*comb(k,min);}
+function fmtBRL(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+
 function render(tipo,jogos){
   const box=document.getElementById(tipo+'Results');
   const max=tipo==='mega'?60:25;
   if(!jogos.length){box.innerHTML='';return;}
+  const k=jogos[0].length, preco=precoJogo(tipo,k), total=preco*jogos.length;
   let html='<div class="results-head">'+jogos.length+' jogo(s) gerado(s)</div>';
+  html+='<div class="cost">Custo por jogo ('+k+' dezenas): <b>'+fmtBRL(preco)+'</b><br>'
+    +'Total ('+jogos.length+' jogo'+(jogos.length>1?'s':'')+'): <span class="tot">'+fmtBRL(total)+'</span>'
+    +'<span class="note">Preços oficiais da Caixa (Mega-Sena R$ 6,00 e Lotofácil R$ 3,50 na aposta mínima); sujeitos a alteração.</span></div>';
   jogos.forEach((j,i)=>{
     const s=stats(j);
     const balls=j.map(n=>'<span class="ball '+tipo+'">'+String(n).padStart(2,'0')+'</span>').join('');
@@ -472,6 +477,7 @@ function initCountdown(){
     el.innerHTML='<div class="label">Faltam</div><div class="value">'+d+' dias</div>';};
   tick();setInterval(tick,60000);
 }
+['mega','loto'].forEach(t=>document.querySelectorAll('input[name="'+t+'Strat"]').forEach(r=>r.addEventListener('change',()=>updateDesc(t))));
 updateDesc('mega');updateDesc('loto');populateSorteios();initCountdown();initPix();
 </script>
 </body>
