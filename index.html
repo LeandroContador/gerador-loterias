@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Jogos — Mega-Sena & Lotofácil</title>
+<meta name="description" content="Gerador de jogos para Mega-Sena e Lotofácil com equilíbrio estatístico e estratégias de seleção.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mega:#1b7a53; --mega-soft:#e8f3ee;
+    --loto:#6d2a86; --loto-soft:#f1e9f4;
+    --bg:#f6f7f9; --surface:#ffffff; --surface-2:#fafbfc;
+    --ink:#1b1f24; --muted:#6b7480; --line:#e4e7eb; --line-2:#eef0f3;
+    --accent:var(--mega);
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 18px 60px;
+  }
+  .wrap{max-width:780px;margin:0 auto}
+  header{margin-bottom:24px}
+  h1{font-size:1.55rem;font-weight:700;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:.95rem;margin-top:4px}
+
+  .notice{
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--muted);
+    border-radius:10px;padding:14px 16px;margin-bottom:24px;font-size:.86rem;color:#434a52;
+  }
+  .notice strong{color:var(--ink)}
+  .notice .odds{color:var(--ink);font-weight:600}
+
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .tab{
+    appearance:none;background:none;border:none;cursor:pointer;
+    padding:11px 20px;font-size:.95rem;font-weight:600;color:var(--muted);
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--ink)}
+  .tab.active.mega{border-bottom-color:var(--mega)}
+  .tab.active.loto{border-bottom-color:var(--loto)}
+
+  .panel{display:none}
+  .panel.on{display:block}
+
+  .banner{
+    border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px;
+    font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    background:var(--surface);box-shadow:var(--shadow);
+  }
+  .banner .label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+  .banner .value{font-size:1.15rem;font-weight:700}
+  .banner.mega{border-top:2px solid var(--mega)}
+  .banner.loto{border-top:2px solid var(--loto)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{margin-bottom:0}
+  label{display:block;font-size:.8rem;font-weight:600;color:#3a424b;margin-bottom:6px}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:6px;min-height:20px}
+  select,input,textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;
+    background:var(--surface);color:var(--ink);font-size:.92rem;font-family:inherit;
+  }
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+  .full{grid-column:1 / -1}
+  .check{display:flex;align-items:center;gap:8px;font-size:.88rem;color:#3a424b;font-weight:500;margin-top:4px}
+  .check input{width:auto}
+
+  .btn{
+    width:100%;padding:13px;border:none;border-radius:9px;color:#fff;
+    font-size:.98rem;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .btn.mega{background:var(--mega)}.btn.mega:hover{filter:brightness(.94)}
+  .btn.loto{background:var(--loto)}.btn.loto:hover{filter:brightness(.94)}
+  .actions{display:flex;gap:10px;margin-top:10px}
+  .btn-ghost{
+    flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);
+    color:#3a424b;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .btn-ghost:hover{background:var(--surface-2);border-color:var(--muted)}
+
+  .results{margin-top:6px}
+  .results-head{font-size:.8rem;color:var(--muted);margin:14px 2px 10px;text-transform:uppercase;letter-spacing:.04em}
+  .game{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:10px;background:var(--surface)}
+  .game-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .game-n{font-size:.78rem;font-weight:600;color:var(--muted)}
+  .game-sum{font-size:.76rem;color:var(--muted)}
+  .balls{display:flex;flex-wrap:wrap;gap:6px}
+  .ball{
+    min-width:34px;height:34px;padding:0 4px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600;font-size:.86rem;font-variant-numeric:tabular-nums;
+  }
+  .ball.mega{background:var(--mega-soft);color:#12503a;border:1px solid #cfe5da}
+  .ball.loto{background:var(--loto-soft);color:#4d1a60;border:1px solid #e2cfe9}
+
+  details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+  summary{cursor:pointer;font-weight:600;font-size:.92rem;padding:14px 0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";display:inline-block;width:18px;color:var(--muted);font-weight:700}
+  details[open] summary::before{content:"\2212"}
+  details .body{padding:0 0 16px 2px;font-size:.88rem;color:#434a52}
+  details .body p{margin-bottom:10px}
+  details .body ul{margin:0 0 10px 18px}
+  details .body li{margin-bottom:5px}
+
+  .support{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center;box-shadow:var(--shadow)}
+  .support h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+  .support p{color:var(--muted);font-size:.86rem;max-width:440px;margin:0 auto 16px}
+  .qrbox{background:#fff;padding:10px;border:1px solid var(--line);border-radius:10px;display:inline-block;margin-bottom:14px;line-height:0}
+  .qrbox img,.qrbox canvas{display:block;border-radius:2px}
+  .pixrow{display:flex;gap:8px;max-width:400px;margin:0 auto 10px}
+  .pixrow input{text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+  .pixrow button,.copyrow button{
+    padding:0 16px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);
+    color:#3a424b;font-weight:600;cursor:pointer;font-family:inherit;font-size:.86rem;white-space:nowrap;
+  }
+  .pixrow button:hover,.copyrow button:hover{border-color:var(--muted)}
+  .copyrow{display:flex;gap:8px;max-width:400px;margin:0 auto}
+  .copyrow textarea{height:56px;resize:none;font-size:.7rem;color:var(--muted);text-align:left}
+
+  footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:28px}
+
+  @media(max-width:560px){ .grid{grid-template-columns:1fr} h1{font-size:1.35rem} body{padding:22px 14px 48px} }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Gerador de Jogos</h1>
+    <div class="lead">Mega-Sena e Lotofácil — seleção de dezenas com equilíbrio estatístico</div>
+  </header>
+
+  <div class="notice">
+    <strong>Como interpretar.</strong> O sorteio é aleatório e independente: nenhum método aumenta a probabilidade de acerto.
+    As chances são fixas — Mega-Sena <span class="odds">1 em 50.063.860</span> e Lotofácil <span class="odds">1 em 3.268.760</span>.
+    Esta ferramenta apenas monta jogos equilibrados e, opcionalmente, evita combinações muito populares. Jogue com responsabilidade, apenas com valores que não comprometam seu orçamento.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active mega" id="tabMega" onclick="showTab('mega')">Mega-Sena</button>
+    <button class="tab loto" id="tabLoto" onclick="showTab('loto')">Lotofácil</button>
+  </div>
+
+  <!-- ============ MEGA ============ -->
+  <section class="panel on" id="panelMega">
+    <div class="banner mega">
+      <div><div class="label">Próximo sorteio — Mega da Virada</div><div class="value" id="megaValue">01/01/2027</div></div>
+      <div id="megaCount" style="text-align:right"></div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="field">
+          <label for="megaQtd">Quantidade de jogos</label>
+          <select id="megaQtd"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+        </div>
+        <div class="field">
+          <label for="megaDez">Dezenas por jogo</label>
+          <select id="megaDez"><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option></select>
+        </div>
+        <div class="field full">
+          <label for="megaStrat">Método de seleção</label>
+          <select id="megaStrat" onchange="updateDesc('mega')">
+            <option value="equilibrio">Equilíbrio estatístico</option>
+            <option value="antipop">Evitar combinações populares</option>
+            <option value="aleatorio">Aleatório</option>
+            <option value="numerologia">Numerologia (data de nascimento)</option>
+          </select>
+          <div class="hint" id="megaDesc"></div>
+        </div>
+        <div class="field full">
+          <label for="megaSorteio">Data e hora do sorteio <span style="font-weight:400;color:var(--muted)">(usada como semente do cálculo)</span></label>
+          <input type="datetime-local" id="megaSorteio">
+        </div>
+        <div class="field full" id="megaNascBox" style="display:none">
+          <label for="megaNasc">Sua data de nascimento</label>
+          <input type="date" id="megaNasc">
+        </div>
+      </div>
+      <button class="btn mega" style="margin-top:16px" onclick="gerar('mega')">Gerar jogos</button>
+      <div class="actions">
+        <button class="btn-ghost" onclick="copiar('mega')">Copiar</button>
+        <button class="btn-ghost" onclick="baixar('mega')">Baixar .txt</button>
+      </div>
+    </div>
+
+    <div class="results" id="megaResults"></div>
+  </section>
+
+  <!-- ============ LOTO ============ -->
+  <section class="panel" id="panelLoto">
+    <div class="banner loto">
+      <div><div class="label">Lotofácil</div><div class="value" id="lotoValue"></div></div>
+      <div style="color:var(--muted);font-size:.82rem;text-align:right">Gerador diário</div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="field">
+          <label for="lotoQtd">Quantidade de jogos</label>
+          <select id="lotoQtd"><option>3</option><option selected>5</option><option>7</option><option>10</option><option>15</option><option>20</option></select>
+        </div>
+        <div class="field">
+          <label for="lotoDez">Dezenas por jogo</label>
+          <select id="lotoDez"><option selected>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option></select>
+        </div>
+        <div class="field full">
+          <label for="lotoStrat">Método de seleção</label>
+          <select id="lotoStrat" onchange="updateDesc('loto')">
+            <option value="equilibrio">Equilíbrio estatístico</option>
+            <option value="antipop">Evitar combinações populares</option>
+            <option value="aleatorio">Aleatório</option>
+            <option value="numerologia">Numerologia (data de nascimento)</option>
+          </select>
+          <div class="hint" id="lotoDesc"></div>
+        </div>
+        <div class="field full">
+          <label for="lotoSorteio">Data e hora do sorteio <span style="font-weight:400;color:var(--muted)">(usada como semente do cálculo)</span></label>
+          <input type="datetime-local" id="lotoSorteio">
+        </div>
+        <div class="field full" id="lotoNascBox" style="display:none">
+          <label for="lotoNasc">Sua data de nascimento</label>
+          <input type="date" id="lotoNasc">
+        </div>
+        <div class="field full">
+          <label class="check"><input type="checkbox" id="lotoSemente"> Jogo do dia — fixa os mesmos números durante todo o dia de hoje</label>
+        </div>
+      </div>
+      <button class="btn loto" style="margin-top:16px" onclick="gerar('loto')">Gerar jogos</button>
+      <div class="actions">
+        <button class="btn-ghost" onclick="copiar('loto')">Copiar</button>
+        <button class="btn-ghost" onclick="baixar('loto')">Baixar .txt</button>
+      </div>
+    </div>
+
+    <div class="results" id="lotoResults"></div>
+  </section>
+
+  <details>
+    <summary>Entenda os métodos</summary>
+    <div class="body">
+      <p>Cada sorteio é independente e uniforme: números "atrasados" não têm mais chance de sair (falácia do apostador). Numerologia, astrologia e sistemas esotéricos atribuem significado aos números, mas não têm poder de previsão sobre o sorteio físico.</p>
+      <ul>
+        <li><strong>Equilíbrio estatístico:</strong> monta jogos com proporção equilibrada de pares e ímpares, soma na faixa central e dezenas bem distribuídas.</li>
+        <li><strong>Evitar combinações populares:</strong> afasta-se de datas (apenas 1–31), sequências e padrões muito jogados. Não aumenta a chance de ganhar, mas reduz a chance de dividir o prêmio.</li>
+        <li><strong>Aleatório:</strong> sorteio puro, sem viés.</li>
+        <li><strong>Numerologia:</strong> usa sua data de nascimento e a data do sorteio como semente. Resultado fixo e reprodutível — é uma camada pessoal, sem vantagem estatística.</li>
+      </ul>
+      <p>Nenhum método altera a probabilidade de acerto. A aposta é entretenimento, não um plano financeiro.</p>
+    </div>
+  </details>
+
+  <div class="support">
+    <h3>Apoie o projeto</h3>
+    <p>Esta ferramenta é gratuita. Se ela foi útil e você quiser contribuir, qualquer valor é bem-vindo — totalmente voluntário.</p>
+    <div class="qrbox"><div id="qrcode"></div></div>
+    <div class="pixrow">
+      <input type="text" id="pixKey" value="58.311.800/0001-03" readonly>
+      <button onclick="copiarPix()">Copiar chave</button>
+    </div>
+    <div class="copyrow">
+      <textarea id="pixCopia" readonly></textarea>
+      <button onclick="copiarCodigo()">Copiar<br>código</button>
+    </div>
+  </div>
+
+  <footer>Ferramenta de entretenimento. Jogue com responsabilidade. +18.</footer>
+</div>
+
+<script>
+/* ---------- RNG ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+let rng=Math.random;
+function rint(n){return Math.floor(rng()*n)}
+
+/* ---------- geração ---------- */
+function pickDistinct(k,max){const s=new Set();while(s.size<k)s.add(1+rint(max));return[...s].sort((a,b)=>a-b)}
+function stats(nums){
+  const soma=nums.reduce((a,b)=>a+b,0);
+  const pares=nums.filter(n=>n%2===0).length;
+  const baixo=nums.filter(n=>n<=31).length;
+  let consec=0;for(let i=1;i<nums.length;i++)if(nums[i]===nums[i-1]+1)consec++;
+  return{soma,pares,impares:nums.length-pares,baixo,alto:nums.length-baixo,consec};
+}
+function gerarEquilibrio(k,max){
+  const min=Math.round(k*(max+1)/2*.78),maxS=Math.round(k*(max+1)/2*1.22);
+  for(let t=0;t<400;t++){const n=pickDistinct(k,max),s=stats(n);
+    if(Math.abs(s.pares-s.impares)<=Math.ceil(k/3)+1 && s.soma>=min && s.soma<=maxS && s.consec<=Math.ceil(k/5)+1)return n;}
+  return pickDistinct(k,max);
+}
+function gerarAntiPop(k,max){
+  const altos=Math.max(1,Math.round(k*((max-31)/max)*1.3));
+  for(let t=0;t<500;t++){const n=gerarEquilibrio(k,max),s=stats(n);
+    const temAltos=max>31?s.alto>=altos:true, naoSoAniv=max>31?s.baixo<k:true;
+    if(temAltos&&naoSoAniv&&s.consec<=Math.ceil(k/6))return n;}
+  return gerarEquilibrio(k,max);
+}
+function gerarJogo(strat,k,max){
+  if(strat==='antipop')return gerarAntiPop(k,max);
+  if(strat==='aleatorio')return pickDistinct(k,max);
+  return gerarEquilibrio(k,max);
+}
+
+/* ---------- UI ---------- */
+const descs={
+  equilibrio:'Pares e ímpares equilibrados, soma na faixa central e dezenas bem distribuídas.',
+  antipop:'Evita datas, sequências e padrões populares — reduz a chance de dividir o prêmio.',
+  aleatorio:'Sorteio puro, sem nenhum viés.',
+  numerologia:'Usa sua data de nascimento e a data do sorteio como semente. Resultado fixo e reprodutível.'
+};
+function updateDesc(t){
+  const v=document.getElementById(t+'Strat').value;
+  document.getElementById(t+'Desc').textContent=descs[v];
+  document.getElementById(t+'NascBox').style.display=v==='numerologia'?'block':'none';
+}
+function showTab(t){
+  const mega=t==='mega';
+  document.getElementById('panelMega').classList.toggle('on',mega);
+  document.getElementById('panelLoto').classList.toggle('on',!mega);
+  document.getElementById('tabMega').classList.toggle('active',mega);
+  document.getElementById('tabLoto').classList.toggle('active',!mega);
+  document.documentElement.style.setProperty('--accent',mega?'var(--mega)':'var(--loto)');
+}
+
+let lastGames={mega:[],loto:[]};
+
+function gerar(tipo){
+  const isMega=tipo==='mega', max=isMega?60:25;
+  const qtd=+document.getElementById(tipo+'Qtd').value;
+  const k=+document.getElementById(tipo+'Dez').value;
+  const strat=document.getElementById(tipo+'Strat').value;
+
+  const sorteio=document.getElementById(tipo+'Sorteio').value||'';
+  let det=false, extra='';
+  if(strat==='numerologia'){
+    const d=document.getElementById(tipo+'Nasc').value;
+    if(!d){alert('Informe sua data de nascimento.');return;}
+    extra='nasc:'+d; det=true;
+  }
+  if(!isMega && document.getElementById('lotoSemente').checked){det=true;extra+='|diario';}
+  if(det||sorteio){
+    let seed='sorteio:'+sorteio+'|'+extra;
+    if(!det)seed+='|'+Math.random();
+    rng=mulberry32(hashStr(seed));
+  }else rng=Math.random;
+
+  const jogos=[],vistos=new Set();let guard=0;
+  while(jogos.length<qtd && guard<qtd*60){guard++;
+    const j=gerarJogo(strat,k,max),key=j.join('-');
+    if(vistos.has(key))continue;vistos.add(key);jogos.push(j);}
+  lastGames[tipo]=jogos;render(tipo,jogos);
+}
+
+function render(tipo,jogos){
+  const box=document.getElementById(tipo+'Results');
+  const max=tipo==='mega'?60:25;
+  if(!jogos.length){box.innerHTML='';return;}
+  let html='<div class="results-head">'+jogos.length+' jogo(s) gerado(s)</div>';
+  jogos.forEach((j,i)=>{
+    const s=stats(j);
+    const balls=j.map(n=>'<span class="ball '+tipo+'">'+String(n).padStart(2,'0')+'</span>').join('');
+    html+='<div class="game"><div class="game-top"><span class="game-n">Jogo '+(i+1)+'</span>'
+      +'<span class="game-sum">Soma '+s.soma+' · '+s.pares+'P/'+s.impares+'I'+(max>31?' · ≤31: '+s.baixo:'')+'</span></div>'
+      +'<div class="balls">'+balls+'</div></div>';
+  });
+  box.innerHTML=html;
+}
+
+function textOf(tipo){
+  if(!lastGames[tipo].length)return'';
+  const nome=tipo==='mega'?'MEGA-SENA':'LOTOFÁCIL';
+  return nome+' — '+new Date().toLocaleDateString('pt-BR')+'\n'+
+    lastGames[tipo].map((j,i)=>'Jogo '+(i+1)+': '+j.map(n=>String(n).padStart(2,'0')).join(' ')).join('\n');
+}
+function copiar(tipo){const t=textOf(tipo);if(!t){alert('Gere os jogos primeiro.');return;}navigator.clipboard.writeText(t).then(()=>alert('Jogos copiados.'))}
+function baixar(tipo){const t=textOf(tipo);if(!t){alert('Gere os jogos primeiro.');return;}
+  const b=new Blob([t],{type:'text/plain'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='jogos-'+tipo+'.txt';a.click()}
+
+/* ---------- PIX ---------- */
+const PIX={key:'58311800000103',name:'NOMSITE',city:'SAO PAULO'};
+function emv(id,val){return id+String(val.length).padStart(2,'0')+val}
+function crc16(str){let c=0xFFFF;for(let i=0;i<str.length;i++){c^=str.charCodeAt(i)<<8;for(let j=0;j<8;j++){c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixPayload(){
+  const mai=emv('00','br.gov.bcb.pix')+emv('01',PIX.key);
+  let p=emv('00','01')+emv('26',mai)+emv('52','0000')+emv('53','986')+emv('58','BR')+emv('59',PIX.name)+emv('60',PIX.city)+emv('62',emv('05','***'))+'6304';
+  return p+crc16(p);
+}
+function initPix(){
+  const code=pixPayload();
+  document.getElementById('pixCopia').value=code;
+  const el=document.getElementById('qrcode');
+  if(typeof QRCode!=='undefined'){el.innerHTML='';new QRCode(el,{text:code,width:176,height:176,correctLevel:QRCode.CorrectLevel.M})}
+  else{el.innerHTML='<span style="font-size:.7rem;color:#999;padding:40px;display:block">QR indisponível sem internet</span>'}
+}
+function copiarPix(){navigator.clipboard.writeText(PIX.key).then(()=>alert('Chave PIX copiada.')).catch(()=>alert('Chave: '+PIX.key))}
+function copiarCodigo(){navigator.clipboard.writeText(document.getElementById('pixCopia').value).then(()=>alert('Código PIX (copia e cola) copiado.'))}
+
+/* ---------- init ---------- */
+function initSorteios(){
+  document.getElementById('megaSorteio').value='2027-01-01T20:00';
+  const h=new Date(),p=n=>String(n).padStart(2,'0');
+  document.getElementById('lotoSorteio').value=h.getFullYear()+'-'+p(h.getMonth()+1)+'-'+p(h.getDate())+'T20:00';
+  document.getElementById('lotoValue').textContent=h.toLocaleDateString('pt-BR');
+}
+function initCountdown(){
+  const alvo=new Date('2027-01-01T20:00:00-03:00');
+  const tick=()=>{const diff=alvo-new Date(),el=document.getElementById('megaCount');
+    if(diff<=0){el.innerHTML='<div class="value">hoje</div>';return;}
+    const d=Math.floor(diff/864e5);
+    el.innerHTML='<div class="label">Faltam</div><div class="value">'+d+' dias</div>';};
+  tick();setInterval(tick,60000);
+}
+updateDesc('mega');updateDesc('loto');initSorteios();initCountdown();initPix();
+</script>
+</body>
+</html>
