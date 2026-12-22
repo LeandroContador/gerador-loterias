@@ -181,12 +181,17 @@
           <div class="hint" id="megaDesc"></div>
         </div>
         <div class="field full">
-          <label for="megaSorteio">Data e hora do sorteio <span style="font-weight:400;color:var(--muted)">(usada como semente do cálculo)</span></label>
-          <input type="datetime-local" id="megaSorteio">
+          <label for="megaSorteio">Sorteio <span style="font-weight:400;color:var(--muted)">(data oficial — semente do cálculo)</span></label>
+          <select id="megaSorteio"></select>
+          <div class="hint">Calendário regular da Caixa, sujeito a alteração em feriados. Mega da Virada confirmada: 01/01/2027, 11h.</div>
         </div>
-        <div class="field full" id="megaNascBox" style="display:none">
-          <label for="megaNasc">Sua data de nascimento</label>
+        <div class="field" id="megaNascBox" style="display:none">
+          <label for="megaNasc">Data de nascimento</label>
           <input type="date" id="megaNasc">
+        </div>
+        <div class="field" id="megaNascHoraBox" style="display:none">
+          <label for="megaNascHora">Hora de nascimento</label>
+          <input type="time" id="megaNascHora">
         </div>
       </div>
       <button class="btn mega" style="margin-top:16px" onclick="gerar('mega')">Gerar jogos</button>
@@ -227,12 +232,17 @@
           <div class="hint" id="lotoDesc"></div>
         </div>
         <div class="field full">
-          <label for="lotoSorteio">Data e hora do sorteio <span style="font-weight:400;color:var(--muted)">(usada como semente do cálculo)</span></label>
-          <input type="datetime-local" id="lotoSorteio">
+          <label for="lotoSorteio">Sorteio <span style="font-weight:400;color:var(--muted)">(data oficial — semente do cálculo)</span></label>
+          <select id="lotoSorteio"></select>
+          <div class="hint">Próximos concursos pelo calendário regular da Caixa (sujeito a alteração em feriados).</div>
         </div>
-        <div class="field full" id="lotoNascBox" style="display:none">
-          <label for="lotoNasc">Sua data de nascimento</label>
+        <div class="field" id="lotoNascBox" style="display:none">
+          <label for="lotoNasc">Data de nascimento</label>
           <input type="date" id="lotoNasc">
+        </div>
+        <div class="field" id="lotoNascHoraBox" style="display:none">
+          <label for="lotoNascHora">Hora de nascimento</label>
+          <input type="time" id="lotoNascHora">
         </div>
         <div class="field full">
           <label class="check"><input type="checkbox" id="lotoSemente"> Jogo do dia — fixa os mesmos números durante todo o dia de hoje</label>
@@ -324,7 +334,9 @@ const descs={
 function updateDesc(t){
   const v=document.getElementById(t+'Strat').value;
   document.getElementById(t+'Desc').textContent=descs[v];
-  document.getElementById(t+'NascBox').style.display=v==='numerologia'?'block':'none';
+  const show=v==='numerologia'?'block':'none';
+  document.getElementById(t+'NascBox').style.display=show;
+  document.getElementById(t+'NascHoraBox').style.display=show;
 }
 function showTab(t){
   const mega=t==='mega';
@@ -348,7 +360,8 @@ function gerar(tipo){
   if(strat==='numerologia'){
     const d=document.getElementById(tipo+'Nasc').value;
     if(!d){alert('Informe sua data de nascimento.');return;}
-    extra='nasc:'+d; det=true;
+    const hora=document.getElementById(tipo+'NascHora').value||'';
+    extra='nasc:'+d+'|hora:'+hora; det=true;
   }
   if(!isMega && document.getElementById('lotoSemente').checked){det=true;extra+='|diario';}
   if(det||sorteio){
@@ -410,21 +423,47 @@ function copiarPix(){navigator.clipboard.writeText(PIX.key).then(()=>alert('Chav
 function copiarCodigo(){navigator.clipboard.writeText(document.getElementById('pixCopia').value).then(()=>alert('Código PIX (copia e cola) copiado.'))}
 
 /* ---------- init ---------- */
-function initSorteios(){
-  document.getElementById('megaSorteio').value='2027-01-01T20:00';
-  const h=new Date(),p=n=>String(n).padStart(2,'0');
-  document.getElementById('lotoSorteio').value=h.getFullYear()+'-'+p(h.getMonth()+1)+'-'+p(h.getDate())+'T20:00';
-  document.getElementById('lotoValue').textContent=h.toLocaleDateString('pt-BR');
+/* calendário de sorteios — padrão semanal regular da Caixa (0=dom..6=sáb) */
+const DIAS=['dom','seg','ter','qua','qui','sex','sáb'];
+const SCHED={
+  mega:{days:{0:'11:00',2:'20:00',4:'20:00'}, special:[{dt:'2027-01-01T11:00',label:'Mega da Virada'}]},
+  loto:{days:{0:'11:00',1:'20:00',2:'20:00',3:'20:00',4:'20:00',5:'20:00'}, special:[]}
+};
+function pz(n){return String(n).padStart(2,'0')}
+function populateSorteios(){
+  for(const tipo of ['mega','loto']){
+    const sel=document.getElementById(tipo+'Sorteio'),cfg=SCHED[tipo];sel.innerHTML='';
+    (cfg.special||[]).forEach(s=>{
+      const d=new Date(s.dt),o=document.createElement('option');o.value=s.dt;
+      o.textContent=s.label+' — '+DIAS[d.getDay()]+' '+pz(d.getDate())+'/'+pz(d.getMonth()+1)+'/'+d.getFullYear()+' '+d.getHours()+'h';
+      sel.appendChild(o);
+    });
+    let d=new Date();d.setHours(0,0,0,0);let added=0;
+    while(added<14){
+      const hhmm=cfg.days[d.getDay()];
+      if(hhmm){
+        const val=d.getFullYear()+'-'+pz(d.getMonth()+1)+'-'+pz(d.getDate())+'T'+hhmm;
+        if(!(cfg.special||[]).some(s=>s.dt===val)){
+          const o=document.createElement('option');o.value=val;
+          o.textContent=DIAS[d.getDay()]+' '+pz(d.getDate())+'/'+pz(d.getMonth()+1)+' · '+parseInt(hhmm)+'h';
+          sel.appendChild(o);added++;
+        }
+      }
+      d.setDate(d.getDate()+1);
+    }
+    sel.selectedIndex=0;
+  }
+  document.getElementById('lotoValue').textContent=new Date().toLocaleDateString('pt-BR');
 }
 function initCountdown(){
-  const alvo=new Date('2027-01-01T20:00:00-03:00');
+  const alvo=new Date('2027-01-01T11:00:00-03:00');
   const tick=()=>{const diff=alvo-new Date(),el=document.getElementById('megaCount');
     if(diff<=0){el.innerHTML='<div class="value">hoje</div>';return;}
     const d=Math.floor(diff/864e5);
     el.innerHTML='<div class="label">Faltam</div><div class="value">'+d+' dias</div>';};
   tick();setInterval(tick,60000);
 }
-updateDesc('mega');updateDesc('loto');initSorteios();initCountdown();initPix();
+updateDesc('mega');updateDesc('loto');populateSorteios();initCountdown();initPix();
 </script>
 </body>
 </html>
